@@ -133,6 +133,8 @@ button.t{border:0;background:none;padding:0;text-align:start;cursor:pointer;alig
 .mon-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .mon-head h2{font-size:16px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.demoNote{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:var(--panel2);font-size:13px;line-height:1.45}
+.demoNote p{margin:0}.demoNote .btn{margin-top:8px;width:100%;justify-content:center;flex-wrap:wrap}.demoNote .btn small{flex-basis:100%;text-align:center}
 .tag.live{background:color-mix(in srgb,var(--ok) 14%,var(--panel));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
 .mon-body{display:grid;gap:4px}
 .mon-side{display:grid;align-content:start}
@@ -479,13 +481,14 @@ html.busy{overscroll-behavior-y:contain}
 
 <aside class="monitor">
   <section class="card">
-    <div class="mon-head"><h2 id="monTitle">Sample preview</h2><span class="tag" id="monTag">sample</span><button class="round mon-x" id="monClose" type="button" aria-label="Close the preview">✕</button></div>
+    <div class="mon-head"><h2 id="monTitle">Built-in sample</h2><span class="tag" id="monTag">sample</span><button class="round mon-x" id="monClose" type="button" aria-label="Close the preview">✕</button></div>
     <div class="mon-body tall" id="monBody">
       <div class="screen">
         <canvas id="cv" width="720" height="1280" title="Play or pause"></canvas>
         <button class="round full" id="full" aria-label="Full screen" title="Full screen">⛶</button>
       </div>
       <div class="mon-side">
+        <div class="demoNote" id="demoNote"><p id="demoText">This is a built-in sample, not your video.</p><button class="btn" id="monMake" type="button" hidden>Make the video <small id="monMakeCost"></small></button></div>
         <div class="ctl">
           <button class="round" id="pp" aria-label="Play">▶</button>
           <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the video">
@@ -511,7 +514,7 @@ html.busy{overscroll-behavior-y:contain}
 
 <button class="dock" id="dock" type="button" aria-label="Open the preview">
   <span class="dk-play" aria-hidden="true">▶</span>
-  <span class="dk-tx"><b id="dockTitle">Sample preview</b><span id="dockNow">Tap to see it play</span></span>
+  <span class="dk-tx"><b id="dockTitle">Built-in sample, not your video</b><span id="dockNow">Tap to see the sample</span></span>
   <span class="dk-up" aria-hidden="true">︿</span>
   <i id="dockBar"></i>
 </button>
@@ -3282,6 +3285,7 @@ async function doPlan() {
     log(`Script: ${plan.scenes.length} scenes, about ${secs} seconds.`, "ok");
     if (short) log("Claude ran out of time on one part, so the script may be shorter than asked. Write a new script if it feels cut off.", "er");
     $("scriptCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    showDemo();
   } catch (e) { fail(e, "The script was not written"); }
   finally { endJob(run); refreshCosts(); }
 }
@@ -3496,12 +3500,15 @@ async function makeVideo() {
 
 // ---------- the sample preview that plays before anything is made
 async function demoProject(styleId, lang, aspect) {
-  const s = S(styleId), src = SAMPLE[lang] || SAMPLE.en, arts = [];
-  for (let k = 0; k < src.scenes.length; k++) arts.push({ layers: await loadArt(demoSvg(s, k, aspect), aspect) });
+  const s = S(styleId), plan = st.plan && st.plan.scenes?.length ? st.plan : null, arts = [];
+  const src = plan ? { title: plan.title || "Your script", scenes: plan.scenes } : SAMPLE[lang] || SAMPLE.en;
+  if (plan) lang = plan.lang || lang;
+  for (let k = 0; k < src.scenes.length; k++) arts.push({ layers: await loadArt(demoSvg(s, k % 3, aspect), aspect) });
   const P = assemble({
-    kind: "demo", title: src.title, scenes: src.scenes.map((x) => ({ visual: "", ...x })), arts,
+    kind: "demo", title: src.title, scenes: src.scenes.map((x) => ({ visual: "", emphasis: [], emoji: "", ...x })), arts,
     voices: src.scenes.map((x) => silentLine(x.narration, lang)), style: styleId, aspect, lang, cap: st.cap, opts: readOpts(),
   });
+  P.draft = !!plan;
   P.mix = await mixProject(P);
   return P;
 }
@@ -3566,14 +3573,20 @@ async function showProject(P) {
   $("monBody").classList.toggle("tall", P.aspect === "9:16");
   $("monTitle").textContent = P.title || "Untitled video";
   const tag = $("monTag");
-  tag.textContent = P.kind === "demo" ? "sample" : P.kind === "clip" ? "your clip" : "your video";
+  tag.textContent = P.kind === "demo" ? (P.draft ? "draft" : "sample") : P.kind === "clip" ? "your clip" : "your video";
+  if (P.kind === "demo") $("monTitle").textContent = P.draft ? "Draft: " + (P.title || "your script") : "Built-in sample";
+  $("demoNote").hidden = P.kind !== "demo";
+  $("demoText").textContent = P.draft
+    ? "This is only a draft of your script, with stand-in pictures and no voice. Press Make the video to create the real one."
+    : "This is a built-in sample, not your video. Write what your video is about, press Write the script, then Make the video.";
+  $("monMake").hidden = !P.draft;
   tag.classList.toggle("live", P.kind !== "demo");
   buildStrip(P);
   if (P.kind !== "clip") await prepRaster(P, 0);
   paint(0);
-  $("btnExport").disabled = !!job.run;
+  $("btnExport").disabled = !!job.run || P.kind === "demo";
   $("dl").hidden = true; $("btnShare").hidden = true; st.share = null;
-  $("dockTitle").textContent = P.kind === "demo" ? "Sample preview" : P.title || "Untitled video";
+  $("dockTitle").textContent = P.kind === "demo" ? (P.draft ? "Draft: " + (P.title || "your script") : "Built-in sample, not your video") : P.title || "Untitled video";
   if (!job.run) $("dockNow").textContent = dockIdle();
 }
 
@@ -4013,7 +4026,7 @@ async function clipBuild() {
 
 // ============================================================ the page: messages, the gate, pickers, the script editor
 function say(text) { $("now").textContent = text || ""; $("dockNow").textContent = text || dockIdle(); }
-const dockIdle = () => (!pl.P || pl.P.kind === "demo" ? "Tap to see it play" : "Tap to watch, then export");
+const dockIdle = () => (!pl.P || pl.P.kind === "demo" ? (pl.P?.draft ? "Not made yet. Press Make the video" : "Tap to see the sample") : "Tap to watch, then export");
 function log(text, cls) {
   const el = $("log"), d = document.createElement("div");
   if (cls) d.className = cls;
@@ -4026,6 +4039,7 @@ function setProg(k) { $("prog").style.width = $("dockBar").style.width = `${Math
 function setBusy(on) {
   st.busy = on;
   for (const id of ["btnPlan", "btnMake", "btnRePlan", "btnClip", "btnClipMake", "btnExport"]) $(id).disabled = on;
+  if (!on && pl.P?.kind === "demo") $("btnExport").disabled = true;
   if (!on) $("btnExport").disabled = !pl.P;
   $("btnCancel").hidden = !on;
   $("dock").classList.toggle("busy", on);
@@ -4319,6 +4333,7 @@ async function costsNow() {
   const per = ART_USD * ($("oFast").checked ? 2 : 1), chars = p.scenes.reduce((n, s) => n + s.narration.length + 1, 0);
   const pics = fresh ? `about ${fmtUsd(fresh * per)} for ${fresh} picture${fresh === 1 ? "" : "s"}` : "the pictures are already drawn";
   $("makeCost").textContent = pics + (st.eleven && currentVoice(p.lang) ? `, up to ${chars.toLocaleString()} voice characters` : "");
+  $("monMakeCost").textContent = $("makeCost").textContent;
 }
 
 // ---------- start
@@ -4336,7 +4351,7 @@ function startApp() {
   }
   refreshCosts();
   showDemo();
-  say("This is a sample preview. Write what your video is about, then press Write the script.");
+  say(st.plan ? "Your script is below. Press Make the video to create it." : "Write what your video is about, then press Write the script.");
   if (!st.claude) log("The Claude key is not connected on the server yet, so scripts and pictures cannot be made.", "er");
   if (st.eleven) loadAccountVoices();
   cache.trim("art", 500); cache.trim("voice", 60);
@@ -4384,6 +4399,7 @@ function boot() {
   $("btnPlan").addEventListener("click", doPlan);
   $("btnRePlan").addEventListener("click", doPlan);
   $("btnMake").addEventListener("click", makeVideo);
+  $("monMake").addEventListener("click", () => { if (!$("btnMake").disabled) makeVideo(); });
   $("btnCancel").addEventListener("click", () => { job.run?.ctl.abort(); say("Stopping…"); });
   $("btnExport").addEventListener("click", exportVideo);
   $("hooks").addEventListener("change", (e) => {
