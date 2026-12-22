@@ -133,6 +133,37 @@ button.t{border:0;background:none;padding:0;text-align:start;cursor:pointer;alig
 .mon-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .mon-head h2{font-size:16px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
+.crew{position:absolute;inset:0;z-index:2;overflow:auto;padding:16px 14px;color:#eef1f6;background:radial-gradient(120% 70% at 50% 0%,rgba(255,90,40,.22),transparent 60%),rgba(8,10,14,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .8s;display:flex;flex-direction:column;gap:12px}
+.crew.out{opacity:0}
+.crew svg{width:44px;height:44px;transform:rotate(-90deg);flex:none}
+.crew .trk{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}
+.crew .arc{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+.crew-top{display:flex;align-items:center;gap:10px;position:relative}
+.crew-top svg{width:58px;height:58px}.crew-top .arc{stroke:#35d07f}
+.crew-top b{position:absolute;left:0;width:58px;text-align:center;font-size:14px}
+.crew-top em{font-style:normal;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#ff8a5c;font-weight:700}
+.crew-top h3{margin:2px 0 0;font-size:15px;line-height:1.25}
+.crew-agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ag{position:relative;display:flex;align-items:center;gap:9px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:border-color .4s,background .4s}
+.ag .ic{position:absolute;left:8px;width:44px;height:44px;display:grid;place-items:center;font-size:18px}
+.ag .tx{min-width:0;display:flex;flex-direction:column}
+.ag b{font-size:13px}.ag em{font-style:normal;font-size:10.5px;opacity:.6}
+.ag small{font-size:11.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag.wait{opacity:.55}
+.ag.think .arc{animation:crewspin 1.1s linear infinite;transform-origin:22px 22px}
+.ag.think,.ag.work{border-color:rgba(255,120,70,.55);background:rgba(255,90,40,.09)}
+.ag.think .ic,.ag.work .ic{animation:crewpulse 1.4s ease-in-out infinite}
+.ag.done .arc{stroke:#35d07f}
+.ag.err .arc{stroke:#e0b040}.ag.err{opacity:.75}
+.crew-lbl{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.crew-dots{display:flex;flex-wrap:wrap;gap:6px}
+.crew-dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.25);transition:all .4s}
+.crew-dots i.work{border-color:var(--accent);animation:crewpulse 1s ease-in-out infinite}
+.crew-dots i.done{background:#35d07f;border-color:#35d07f}
+.crew-dots i.err{background:#e0b040;border-color:#e0b040}
+@keyframes crewspin{to{transform:rotate(360deg)}}
+@keyframes crewpulse{50%{transform:scale(.88);opacity:.75}}
+@media (prefers-reduced-motion:reduce){.ag.think .arc,.ag .ic,.crew-dots i{animation:none!important}}
 .demoNote{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:var(--panel2);font-size:13px;line-height:1.45}
 .demoNote p{margin:0}.demoNote .btn{margin-top:8px;width:100%;justify-content:center;flex-wrap:wrap}.demoNote .btn small{flex-basis:100%;text-align:center}
 .tag.live{background:color-mix(in srgb,var(--ok) 14%,var(--panel));color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
@@ -334,6 +365,11 @@ html.busy{overscroll-behavior-y:contain}
     <div class="chips" data-group="delivery">
       <button class="chip" data-v="punchy" aria-pressed="true">Punchy and fast</button><button class="chip" data-v="natural" aria-pressed="false">Natural</button><button class="chip" data-v="dramatic" aria-pressed="false">Dramatic</button><button class="chip" data-v="calm" aria-pressed="false">Calm and warm</button><button class="chip" data-v="hushed" aria-pressed="false">Low and mysterious</button>
     </div>
+    <span class="lb">Background sound</span>
+    <div class="chips" data-group="music">
+      <button class="chip" data-v="auto" aria-pressed="true">Auto: fits the topic</button><button class="chip" data-v="drive" aria-pressed="false">Energetic</button><button class="chip" data-v="bouncy" aria-pressed="false">Upbeat and fun</button><button class="chip" data-v="epic" aria-pressed="false">Epic</button><button class="chip" data-v="cinematic" aria-pressed="false">Cinematic</button><button class="chip" data-v="lofi" aria-pressed="false">Calm lo-fi</button><button class="chip" data-v="dark" aria-pressed="false">Suspense</button><button class="chip" data-v="elegant" aria-pressed="false">Luxury</button><button class="chip" data-v="synth" aria-pressed="false">Retro synth</button><button class="chip" data-v="chip" aria-pressed="false">8-bit game</button><button class="chip" data-v="news" aria-pressed="false">News</button><button class="chip" data-v="none" aria-pressed="false">No music</button>
+    </div>
+    <p class="note" id="musicNote">Tap a sound to hear it. With Auto, Claude picks the sound that fits your topic when it writes the script.</p>
     <p id="xiWarn" class="warn" hidden>The ElevenLabs key is not connected on the server yet. Scripts, pictures and captions work, but videos come out silent until it is added.</p>
   </section>
 
@@ -357,7 +393,6 @@ html.busy{overscroll-behavior-y:contain}
     <span class="lb">Finishing touches</span>
     <div class="toggles">
       <label class="tg"><input type="checkbox" id="oSfx" checked><div><b>Sound effects</b><span>Whooshes and pops on cuts and key words.</span></div></label>
-      <label class="tg"><input type="checkbox" id="oMusic" checked><div><b>Music bed</b><span>A quiet beat matched to the style.</span></div></label>
       <label class="tg"><input type="checkbox" id="oBar" checked><div><b>Progress bar</b><span>A thin bar on top that shows how much is left.</span></div></label>
       <label class="tg"><input type="checkbox" id="oEmoji" checked><div><b>Emoji pops</b><span>One emoji lands beside the headline of a scene.</span></div></label>
     </div>
@@ -486,6 +521,12 @@ html.busy{overscroll-behavior-y:contain}
       <div class="screen">
         <canvas id="cv" width="720" height="1280" title="Play or pause"></canvas>
         <button class="round full" id="full" aria-label="Full screen" title="Full screen">⛶</button>
+        <div class="crew" id="crew" hidden role="status" aria-live="polite">
+          <div class="crew-top"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" id="crewRing" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="0 100"/></svg><b id="crewPct">0%</b>
+            <div><em>AI crew at work</em><h3 id="crewTitle"></h3></div></div>
+          <div class="crew-agents" id="crewAgents"></div>
+          <div id="crewDotsWrap" hidden><p class="crew-lbl">Pictures</p><div class="crew-dots" id="crewDots"></div></div>
+        </div>
       </div>
       <div class="mon-side">
         <div class="demoNote" id="demoNote"><p id="demoText">This is a built-in sample, not your video.</p><button class="btn" id="monMake" type="button" hidden>Make the video <small id="monMakeCost"></small></button></div>
@@ -2546,7 +2587,7 @@ const SOURCES = [
 const st = {
   code: store.get("code", ""), tab: "create",
   lang: store.get("lang", "en"), aspect: "9:16", len: 60, pace: "fast", style: store.get("style", "hormozi"), cap: "pop",
-  vg: "", va: "", voice: store.get("voice", ""), delivery: "punchy", hookType: "",
+  vg: "", va: "", voice: store.get("voice", ""), delivery: "punchy", music: "auto", hookType: "",
   voices: VOICES.map((v) => ({ ...v })), eleven: false, claude: true,
   plan: null, hook: 0, planKey: "",
   P: null,          // what the monitor shows: the sample, a finished video, or a hooked clip
@@ -2790,7 +2831,7 @@ async function mixProject(P) {
   const voice = ctx.createGain(); voice.gain.value = 1; voice.connect(master);
   for (const c of P.clips) { const s = ctx.createBufferSource(); s.buffer = c.buf; s.connect(voice); s.start(c.start); }
   if (P.opts.music) {
-    const s = ctx.createBufferSource(), g = ctx.createGain(), loop = await musicLoop(S(P.style).music);
+    const s = ctx.createBufferSource(), g = ctx.createGain(), loop = await musicLoop(MOODS[P.opts.mood] ? P.opts.mood : S(P.style).music);
     const lvl = clamp((P.clips.length ? 0.011 : 0.022) / loop.rms, 0.05, 1); // quiet under a voice, fuller without one
     s.buffer = loop; s.loop = true;
     g.gain.setValueAtTime(0.0001, 0); g.gain.linearRampToValueAtTime(lvl, 0.25);
@@ -3187,6 +3228,53 @@ function drawFrame(P, t) {
   progressBar(P, t);
 }
 
+// ---------- the crew view: while Claude and ElevenLabs work, each worker gets a ring that fills as its part gets done
+const crew = {
+  on: false, agents: new Map(), dots: [], hideT: 0,
+  /** agents: [{ id, name, role, icon }]; dots: how many pictures to show as small circles (0 for none). */
+  open(title, agents, dots = 0) {
+    clearTimeout(this.hideT);
+    const el = $("crew"); this.on = true; this.agents.clear();
+    $("crewTitle").textContent = title;
+    $("crewAgents").innerHTML = agents.map((a) => `<div class="ag wait" data-id="${esc(a.id)}">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="19"/><circle class="arc" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="0 100"/></svg>
+      <span class="ic">${esc(a.icon || "✦")}</span>
+      <div class="tx"><b>${esc(a.name)}</b><em>${esc(a.role || "")}</em><small>Waiting</small></div></div>`).join("");
+    for (const a of agents) this.agents.set(a.id, { f: 0, el: $("crewAgents").querySelector(`[data-id="${CSS.escape(a.id)}"]`) });
+    $("crewDots").innerHTML = Array.from({ length: dots }, (_, i) => `<i title="Picture ${i + 1}"></i>`).join("");
+    this.dots = [...$("crewDots").children];
+    $("crewDotsWrap").hidden = !dots;
+    this.total(0);
+    el.hidden = false; el.classList.remove("out"); $("demoNote").hidden = true;
+    if (typeof revealMonitor === "function") revealMonitor();
+  },
+  /** state: wait | think | work | done | err. f: 0 to 1, or null to keep. */
+  set(id, state, text, f = null) {
+    const a = this.agents.get(id); if (!a || !this.on) return;
+    if (f != null) a.f = Math.max(state === "done" ? 1 : a.f, Math.min(1, f));
+    if (state === "done") a.f = 1;
+    a.el.className = "ag " + state;
+    a.el.querySelector(".arc").setAttribute("stroke-dasharray", state === "think" ? "22 78" : `${(a.f * 100).toFixed(1)} 100`);
+    if (text != null) a.el.querySelector("small").textContent = text;
+  },
+  dot(i, state) { const d = this.dots[i]; if (d) d.className = state; },
+  total(f) {
+    const p = Math.round(Math.max(0, Math.min(1, f)) * 100);
+    $("crewPct").textContent = p + "%";
+    $("crewRing").setAttribute("stroke-dasharray", `${p} 100`);
+  },
+  close(ok = true) {
+    if (!this.on) return;
+    this.on = false;
+    if (ok) this.total(1);
+    $("crew").classList.add("out");
+    if (!ok) $("demoNote").hidden = pl.P?.kind !== "demo";
+    this.hideT = setTimeout(() => { $("crew").hidden = true; }, ok ? 900 : 200);
+  },
+};
+/** Characters arrive in steps of 500; the ring eases towards full without claiming to be done. */
+const crewFill = (n, expected) => Math.min(0.94, 1 - Math.exp(-n / Math.max(500, expected)));
+
 // ============================================================ from a brief to a script, and from a script to a video
 const CAMS = ["push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "shake", "orbit"];
 const SFXS = ["whoosh", "pop", "boom", "riser", "ding", "none"];
@@ -3203,7 +3291,7 @@ function beginJob(name) {
   setBusy(true);
   return job.run;
 }
-function endJob(run) { if (job.run !== run) return; job.run = null; setBusy(false); setProg(0); }
+function endJob(run) { if (job.run !== run) return; job.run = null; setBusy(false); setProg(0); crew.close(false); }
 function stopped(run) { if (run.signal.aborted) { const e = new Error("Stopped"); e.name = "AbortError"; throw e; } }
 function fail(e, what) {
   if (e?.name === "AbortError") { say("Stopped."); return; }
@@ -3238,12 +3326,13 @@ function normalizePlan(p) {
     post_caption: String(p?.post_caption ?? "").trim().slice(0, 1200),
     hashtags: (Array.isArray(p?.hashtags) ? p.hashtags : []).map((x) => one(x, 40).replace(/^#/, "").replace(/\s+/g, "")).filter(Boolean).slice(0, 8),
     thumbnail_text: one(p?.thumbnail_text, 60), scenes,
+    music: MOODS[p?.music] ? p.music : "", music_why: one(p?.music_why, 200),
   };
 }
 function planBody(prompt) {
   const v = currentVoice();
   return {
-    prompt, language: st.lang, aspect: st.aspect, seconds: st.len, style: st.style, pace: st.pace, hookType: st.hookType,
+    prompt, language: st.lang, aspect: st.aspect, seconds: st.len, style: st.style, pace: st.pace, hookType: st.hookType, music: st.music,
     options: { loops: $("oLoops").checked, rehooks: $("oRehook").checked, loopEnding: $("oLoopEnd").checked, cta: $("oCta").checked },
     ctaText: $("ctaText").value.trim(),
     voiceDesc: v ? [v.a, v.g, "voice,", v.d].filter(Boolean).join(" ") : "",
@@ -3257,25 +3346,39 @@ async function doPlan() {
   if (!st.claude) { say("The Claude key is not connected on the server yet, so scripts cannot be written."); return; }
   const run = beginJob("script"); if (!run) return;
   try {
-    const base = planBody(prompt), parts = planParts(st.len);
-    const typing = (label) => (n) => say(`${label} ${n.toLocaleString()} characters so far.`);
+    const base = planBody(prompt), parts = planParts(st.len), perPart = Math.min(st.len, parts > 1 ? Math.ceil(st.len / parts) : st.len);
+    const expect = 1800 + perPart * 120;
+    crew.open("Writing your script", Array.from({ length: parts }, (_, k) => ({
+      id: "w" + k, icon: k ? "✍️" : "🧠", name: parts > 1 ? `Writer, part ${k + 1}` : "Script writer",
+      role: k ? "Claude · keeps the story going" : "Claude · 3 hooks, script, captions, post" })));
+    const typing = (label, k) => (n) => {
+      say(`${label} ${n.toLocaleString()} characters so far.`);
+      if (n > 0) crew.set("w" + k, "work", `${n.toLocaleString()} characters written`, crewFill(n, expect));
+      crew.total((k + (n > 0 ? crewFill(n, expect) : 0)) / parts);
+    };
     say("Claude is writing three hooks and the script…");
-    const first = await stream("plan", { ...base, part: 0 }, typing("Claude is writing the hooks and the script."), run.signal);
+    crew.set("w0", "think", "Thinking about the hook and the story");
+    const first = await stream("plan", { ...base, part: 0 }, typing("Claude is writing the hooks and the script.", 0), run.signal);
     const plan = normalizePlan(first.plan);
     if (!plan.scenes.length) throw new Error("The script came back empty. Try again, or make the brief more specific.");
     let short = !!first.cut_off;
+    crew.set("w0", "done", `${plan.scenes.length} scenes and ${plan.hooks.length} hooks`);
     for (let part = 1; part < parts; part++) {
       setProg(part / parts);
       const label = `Writing part ${part + 1} of ${parts}.`;
       say(label);
+      crew.set("w" + part, "think", "Reading the story so far");
       const more = await stream("plan", {
         ...base, part, outline: plan.outline, look: plan.look, opening: plan.scenes[0].narration,
         soFar: plan.scenes.map((s) => s.narration).join(" "),
-      }, typing(label), run.signal);
+      }, typing(label, part), run.signal);
+      crew.set("w" + part, "done", "Part written");
       plan.scenes.push(...normalizePlan({ scenes: more.plan?.scenes }).scenes);
       short = short || !!more.cut_off;
     }
     st.plan = { ...plan, lang: st.lang, prompt, seconds: st.len };
+    musicNote();
+    if (st.music === "auto" && plan.music) log(`Background sound: ${MUSIC_NAMES[plan.music] || plan.music}${plan.music_why ? ", " + plan.music_why : ""}.`);
     st.hook = 0;
     applyHook(0);
     savePlan();
@@ -3284,6 +3387,8 @@ async function doPlan() {
     say("The script is ready. Pick a hook, change any line, then make the video.");
     log(`Script: ${plan.scenes.length} scenes, about ${secs} seconds.`, "ok");
     if (short) log("Claude ran out of time on one part, so the script may be shorter than asked. Write a new script if it feels cut off.", "er");
+    crew.close(true);
+    if (typeof monIsOpen === "function" && monIsOpen()) monOpen(false); // on a phone, back to the page so the script can be read
     $("scriptCard").scrollIntoView({ behavior: "smooth", block: "start" });
     showDemo();
   } catch (e) { fail(e, "The script was not written"); }
@@ -3311,16 +3416,28 @@ async function drawAll(scenes, a, run, bump) {
     }
     fresh.push(i); setThumb(i, null, true);
   }
+  for (let i = 0; i < scenes.length; i++) if (!fresh.includes(i)) crew.dot(i, "done");
+  const slots = new Set(), take = () => { let k = 0; while (slots.has(k)) k++; slots.add(k); return k; };
+  const what = (sc) => one(sc.visual || sc.on_screen || sc.narration, 46);
   let n = 0, lastErr = null;
   const ok = await pool(fresh, ART_WIDTH, async (i) => {
-    const sc = scenes[i];
-    const r = await stream("art", { style: a.style, aspect: a.aspect, visual: sc.visual || sc.narration, look: a.look, fast: a.fast }, null, run.signal);
-    const layers = await loadArt(r.svg, a.aspect); // throws when the drawing is not usable, which triggers another try
-    out[i] = { svg: r.svg, layers };
-    await cache.set("art", artKey(sc, a.style, a.aspect, a.look), { svg: r.svg, at: Date.now() });
-    setThumb(i, r.svg);
-    bump(`Drawing pictures: ${++n} of ${fresh.length} done.`);
-  }, (i, _k, e) => { bad.push(i); lastErr = e; log(`Picture ${i + 1}: ${friendly(e)}`, "er"); bump(); });
+    const sc = scenes[i], k = take(), id = "a" + (k % ART_WIDTH);
+    try {
+      crew.dot(i, "work");
+      crew.set(id, "think", `Scene ${i + 1}: ${what(sc)}`, 0);
+      crew.agents.get(id) && (crew.agents.get(id).f = 0);
+      const r = await stream("art", { style: a.style, aspect: a.aspect, visual: sc.visual || sc.narration, look: a.look, fast: a.fast },
+        (c) => { if (c > 0) crew.set(id, "work", `Scene ${i + 1}: drawing, ${c.toLocaleString()} characters`, crewFill(c, 5500)); }, run.signal);
+      const layers = await loadArt(r.svg, a.aspect); // throws when the drawing is not usable, which triggers another try
+      out[i] = { svg: r.svg, layers };
+      await cache.set("art", artKey(sc, a.style, a.aspect, a.look), { svg: r.svg, at: Date.now() });
+      setThumb(i, r.svg);
+      crew.dot(i, "done");
+      crew.set(id, "done", `Scene ${i + 1} finished`);
+      bump(`Drawing pictures: ${++n} of ${fresh.length} done.`);
+    } finally { slots.delete(k); }
+  }, (i, _k, e) => { bad.push(i); lastErr = e; crew.dot(i, "err"); log(`Picture ${i + 1}: ${friendly(e)}`, "er"); bump(); });
+  for (let k = 0; k < ART_WIDTH; k++) crew.set("a" + k, "done", fresh.length ? "All pictures done" : "Pictures were already made");
   stopped(run);
   if (!ok) throw new ApiError("Wrong access code", 401);
   if (fresh.length && bad.length === fresh.length) throw lastErr || new Error("No picture could be drawn.");
@@ -3426,12 +3543,15 @@ async function speakLine(text, v, signal) {
 async function speakAll(scenes, chunks, v, run, bump) {
   const lines = new Array(scenes.length).fill(null);
   let error = "", n = 0;
+  crew.set("voice", "think", `${v.voice.name} is warming up`);
   await pool(chunks, 2, async (ch) => {
+    crew.set("voice", "work", chunks.length > 1 ? `Recording part ${n + 1} of ${chunks.length}` : "Recording the voice", n / chunks.length + 0.05);
     const r = await speakLine(ch.texts.join(" "), v, run.signal);
     const cut = (r.words && cutChunk(r.buf, ch.texts, r.words)) || looseChunk(r.buf, ch.texts);
     cut.forEach((c, k) => { lines[ch.from + k] = c; });
     bump(chunks.length > 1 ? `Voice: part ${++n} of ${chunks.length} recorded.` : "The voice is recorded.");
-  }, (_ch, _i, e) => { error = friendly(e); bump(); });
+    crew.set("voice", n >= chunks.length ? "done" : "work", n >= chunks.length ? "Voice recorded" : `${n} of ${chunks.length} parts recorded`, n / chunks.length);
+  }, (_ch, _i, e) => { error = friendly(e); crew.set("voice", "err", "Part of the voice failed"); bump(); });
   stopped(run);
   lines.forEach((l, i) => { if (!l) lines[i] = silentLine(scenes[i].narration, v.lang); });
   return { lines, error };
@@ -3455,7 +3575,9 @@ function assemble({ kind, title, scenes, arts, voices, style, aspect, lang, cap,
   P.total = t;
   return P;
 }
-const readOpts = () => ({ bar: $("oBar").checked, sfx: $("oSfx").checked, music: $("oMusic").checked, loopEnding: $("oLoopEnd").checked, emoji: $("oEmoji").checked });
+/** The music mood in use: the one picked, or for Auto the one Claude chose for the script (else the style's own). */
+const moodFor = () => (st.music === "none" ? "" : st.music !== "auto" && MOODS[st.music] ? st.music : MOODS[st.plan?.music] ? st.plan.music : S(st.style).music);
+const readOpts = () => ({ bar: $("oBar").checked, sfx: $("oSfx").checked, music: st.music !== "none", mood: moodFor(), loopEnding: $("oLoopEnd").checked, emoji: $("oEmoji").checked });
 
 async function makeVideo() {
   const plan = st.plan;
@@ -3468,8 +3590,16 @@ async function makeVideo() {
   const scenes = plan.scenes, lang = plan.lang || st.lang, style = st.style, aspect = st.aspect, fast = $("oFast").checked;
   const voice = currentVoice(lang), speak = st.eleven && !!voice, chunks = speak ? voiceChunks(scenes) : [];
   let done = 0;
-  const units = scenes.length + chunks.length + 1, bump = (text) => { done++; setProg(done / units); if (text) say(text); };
+  const units = scenes.length + chunks.length + 1, bump = (text) => { done++; setProg(done / units); crew.total(done / units); if (text) say(text); };
   const began = Date.now();
+  const artists = Math.max(1, Math.min(ART_WIDTH, scenes.length));
+  crew.open(`Making "${plan.title}"`, [
+    ...Array.from({ length: artists }, (_, k) => ({ id: "a" + k, icon: "🎨", name: `Artist ${k + 1}`, role: "Claude · draws scenes" })),
+    { id: "voice", icon: "🎙️", name: "Voice", role: speak ? `ElevenLabs · ${voice.name}` : "ElevenLabs" },
+    { id: "edit", icon: "🎬", name: "Editor", role: "Studio · cuts, captions, music" },
+  ], scenes.length);
+  if (!speak) crew.set("voice", "err", st.eleven ? "No voice picked: silent video" : "Not connected yet: silent video");
+  crew.set("edit", "wait", "Waits for the pictures and the voice");
   try {
     say(`Drawing ${scenes.length} pictures${speak ? " and recording the voice" : ""}…`);
     log(`Making "${plan.title}" in ${S(style).name}${speak ? ` with ${voice.name}` : ", without a voice"}.`);
@@ -3480,10 +3610,13 @@ async function makeVideo() {
     ]);
     stopped(run);
     say("Putting the video together…");
+    crew.set("edit", "work", "Cutting scenes, timing captions, mixing music", 0.5);
     const voices = speech ? speech.lines : scenes.map((sc) => silentLine(sc.narration, lang));
     const P = assemble({ kind: "video", title: plan.title, scenes, arts: pics.arts, voices, style, aspect, lang, cap: st.cap, opts: readOpts() });
     P.mix = await mixProject(P);
     st.video = P;
+    crew.set("edit", "done", `${fmtTime(P.total)} video ready`);
+    crew.close(true);
     await showProject(P);
     const took = (Date.now() - began) / 1000;
     log(`Video ready: ${fmtTime(P.total)} long, ${scenes.length} scenes, made in ${took < 90 ? Math.round(took) + " s" : "about " + Math.round(took / 60) + " min"}.`, "ok");
@@ -4107,9 +4240,32 @@ async function enter(code) {
 }
 
 // ---------- settings that are remembered between visits
-const PREFS = ["lang", "aspect", "len", "pace", "style", "cap", "vg", "va", "voice", "delivery", "hookType", "clang"];
-const GROUPS_UI = ["lang", "aspect", "len", "pace", "cap", "vg", "va", "delivery", "hookType", "clang"];
-const TOGGLES = ["oLoops", "oRehook", "oLoopEnd", "oCta", "oSfx", "oMusic", "oBar", "oEmoji"];
+const PREFS = ["lang", "aspect", "len", "pace", "style", "cap", "vg", "va", "voice", "delivery", "music", "hookType", "clang"];
+const GROUPS_UI = ["lang", "aspect", "len", "pace", "cap", "vg", "va", "delivery", "music", "hookType", "clang"];
+const TOGGLES = ["oLoops", "oRehook", "oLoopEnd", "oCta", "oSfx", "oBar", "oEmoji"];
+const MUSIC_NAMES = { drive: "Energetic", bouncy: "Upbeat and fun", epic: "Epic", cinematic: "Cinematic", lofi: "Calm lo-fi", dark: "Suspense", elegant: "Luxury", synth: "Retro synth", chip: "8-bit game", news: "News" };
+/** Says which sound Auto picked, and why, once there is a script. */
+function musicNote() {
+  const p = st.plan;
+  $("musicNote").textContent = st.music === "none" ? "The video has no background music."
+    : st.music === "auto" && p?.music ? `Auto picked ${MUSIC_NAMES[p.music] || p.music} for this script${p.music_why ? ": " + p.music_why : "."}`
+    : st.music === "auto" ? "Tap a sound to hear it. With Auto, Claude picks the sound that fits your topic when it writes the script."
+    : `${MUSIC_NAMES[st.music]} plays under the voice.`;
+}
+let musPrev = null;
+/** A few seconds of the chosen sound, so it can be judged before it is used. */
+async function previewMusic() {
+  if (musPrev) { try { musPrev.stop(); } catch { /* already stopped */ } musPrev = null; }
+  const mood = moodFor();
+  if (!mood || job.run || pl.playing) return;
+  try {
+    const ctx = ac(); if (ctx.state !== "running") await Promise.race([ctx.resume(), sleep(400)]);
+    const buf = await musicLoop(mood), s = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime, lvl = clamp(0.05 / buf.rms, 0.05, 1.4);
+    s.buffer = buf; s.loop = true; s.connect(g); g.connect(ctx.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(lvl, t + 0.3); g.gain.setValueAtTime(lvl, t + 5); g.gain.linearRampToValueAtTime(0.0001, t + 6);
+    s.start(t); s.stop(t + 6.1); musPrev = s;
+  } catch (e) { console.error(e); }
+}
 function savePrefs() {
   const o = { tg: {} };
   for (const k of PREFS) o[k] = st[k];
@@ -4136,6 +4292,7 @@ function pick(group, v) {
 }
 function changed(group) {
   savePrefs();
+  if (group === "music") { applyLook(true); musicNote(); previewMusic(); }
   if (group === "lang") { renderVoices(); drawThumbs(); showDemo(); }
   else if (group === "aspect" || group === "style") { showDemo(); if (group === "aspect") renderScenes(); }
   else if (group === "vg" || group === "va") renderVoices();
@@ -4390,7 +4547,7 @@ function boot() {
   });
   $$(".tabs button").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
   $$(".chips[data-group]").forEach((g) => g.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) pick(g.dataset.group, b.dataset.v); }));
-  for (const id of TOGGLES) $(id).addEventListener("change", () => { savePrefs(); if (id === "oSfx" || id === "oMusic") applyLook(true); else if (id === "oBar" || id === "oEmoji") applyLook(false); });
+  for (const id of TOGGLES) $(id).addEventListener("change", () => { savePrefs(); if (id === "oSfx") applyLook(true); else if (id === "oBar" || id === "oEmoji") applyLook(false); });
   $("oFast").addEventListener("change", refreshCosts);
   let typing = 0;
   $("prompt").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(() => store.set("prompt", $("prompt").value), 400); });
